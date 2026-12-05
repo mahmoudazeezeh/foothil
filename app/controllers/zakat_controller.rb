@@ -1,9 +1,9 @@
-# The zakat hub: summary, hawl timeline, receipt, monthly view, the madhab
-# lens and the rule catalog. Every figure is computed on request from
-# balances; see Zakat::Calculator.
+# The zakat hub: summary, hawl timeline, receipt, monthly view and the rule
+# catalog. Every figure is computed on request from balances; see
+# Zakat::Calculator.
 class ZakatController < ApplicationController
   before_action :require_preview_features!
-  before_action :set_dataset, only: %i[show lens]
+  before_action :set_dataset, only: :show
 
   def show
     @profile_record = ZakatProfile.find_by(user: Current.user)
@@ -17,18 +17,11 @@ class ZakatController < ApplicationController
       format.html do
         @change = Zakat::ChangeTracker.new(user: Current.user, result: @result).track!
         @in_kind = Zakat::InKind.new(user: Current.user, profile: @profile, as_of: @dataset.as_of)
+        @price_board = Zakat::PriceBoard.new(family: Current.family, profile: @profile, nisab_series: @dataset.nisab_for(@profile),
+                                             as_of: @dataset.as_of, currency: @dataset.currency, applied_nisab: @result.nisab)
         @breadcrumbs = [ [ t("zakat.show.title"), nil ] ]
       end
       format.json { render json: @result.as_json.merge(in_kind: Zakat::InKind.new(user: Current.user, profile: @profile, as_of: @dataset.as_of).as_json) }
-    end
-  end
-
-  def lens
-    @lens = Zakat::Lens.new(@dataset)
-
-    respond_to do |format|
-      format.html { @breadcrumbs = [ [ t("zakat.show.title"), zakat_path ], [ t("zakat.lens.title"), nil ] ] }
-      format.json { render json: @lens.as_json }
     end
   end
 
@@ -51,13 +44,11 @@ class ZakatController < ApplicationController
       date && date <= Date.current ? date : Date.current
     end
 
-    # Prices are fetched in the background; the page shows a "fetching prices"
-    # state and the next visit has them.
+    # Prices are fetched in the background; the page shows "calculation
+    # pending" and the next visit has them. A Redis guard (not Rails.cache,
+    # which is a null store in development) enqueues at most one backfill per
+    # currency every few minutes.
     def request_metal_prices
-      key = "zakat_metal_backfill:#{@dataset.currency}"
-      return if Rails.cache.read(key)
-
-      Rails.cache.write(key, true, expires_in: 10.minutes)
-      ZakatMetalPricesSyncJob.perform_later(@dataset.currency, backfill: true)
+      ZakatMetalPricesSyncJob.request_backfill(@dataset.currency)
     end
 end
