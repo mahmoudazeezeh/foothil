@@ -169,7 +169,7 @@ GEM
     crack (1.0.0)
       bigdecimal
       rexml
-    crass (1.0.8)
+    crass (1.0.9)
     cronex (0.15.0)
       tzinfo
       unicode (>= 0.4.4.5)
@@ -891,10 +891,10 @@ GEM
       base64
     vernier (1.8.0)
     version_gem (1.1.17)
-    view_component (4.14.0)
+    view_component (4.25.0)
       actionview (>= 7.1.0)
       activesupport (>= 7.1.0)
-      concurrent-ruby (~> 1)
+      prism (>= 1.0)
     web-console (4.2.1)
       actionview (>= 6.0.0)
       activemodel (>= 6.0.0)
