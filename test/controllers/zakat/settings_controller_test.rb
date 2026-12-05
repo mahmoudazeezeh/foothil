@@ -7,6 +7,8 @@ class Zakat::SettingsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @user = users(:family_admin)
     @user.update!(preferences: @user.preferences.merge("preview_features_enabled" => true))
+    # The backfill request is throttled in Redis; start each test without a guard.
+    Sidekiq.redis { |conn| conn.call("DEL", "zakat:metal_prices:backfill:#{@user.family.primary_currency_code}") }
     sign_in @user
   end
 
@@ -32,7 +34,7 @@ class Zakat::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert profile.onboarded?
   end
 
-  test "adopting a madhab from the lens keeps the other choices" do
+  test "changing only the madhab keeps the other choices" do
     ZakatProfile.create!(user: @user, madhab: "hanafi", overrides: { "jewelry" => "exempt" })
 
     patch zakat_settings_url, params: { zakat_profile: { madhab: "maliki" } }
