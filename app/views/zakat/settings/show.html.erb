@@ -54,21 +54,6 @@
       </div>
     </section>
 
-    <section class="bg-container rounded-xl shadow-border-xs p-5 space-y-3">
-      <div>
-        <h2 class="text-base font-semibold text-primary"><%= t("zakat.settings.show.params.title") %></h2>
-        <p class="text-xs text-secondary"><%= t("zakat.settings.show.params.help") %></p>
-      </div>
-      <div class="grid grid-cols-1 @2xl:grid-cols-2 @5xl:grid-cols-4 gap-3">
-        <%= f.fields_for :param_overrides do |p| %>
-          <% Zakat::Profile::NUMERIC_PARAMS.each do |param| %>
-            <%= p.number_field param, label: t("zakat.settings.show.params.labels.#{param}"), step: "0.01", min: 0, value: @profile_record.param_overrides[param],
-                  placeholder: Zakat::Profile.new(madhab: current).param(param).to_s("F") %>
-          <% end %>
-        <% end %>
-      </div>
-    </section>
-
     <section class="bg-container rounded-xl shadow-border-xs p-5 space-y-3" id="payments">
       <div>
         <h2 class="text-base font-semibold text-primary"><%= t("zakat.settings.show.tracking.title") %></h2>

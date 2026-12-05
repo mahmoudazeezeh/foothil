@@ -10,6 +10,15 @@ class Zakat::SettingsControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
   end
 
+  test "numeric Zakat parameter inputs are hidden in settings" do
+    get zakat_settings_url
+
+    assert_response :success
+    Zakat::Profile::NUMERIC_PARAMS.each do |param|
+      assert_select "input[name='zakat_profile[param_overrides][#{param}]']", false
+    end
+  end
+
   test "the setup wizard renders" do
     get zakat_settings_url(onboarding: true)
 
